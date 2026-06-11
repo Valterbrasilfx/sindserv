@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Benefício - PAI</title>
+
+<style>
+    :root {
+        --primary-color: #0056b3;
+        --primary-dark: #003d82;
+        --primary-light: #e6f0fa;
+        --secondary-color: #002244;
+        --bg-color: #f0f4f8;
+        --card-bg: #ffffff;
+        --border-color: #ccd9e8;
+        --text-color: #333333;
+        --success-color: #2e7d32;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        background: var(--bg-color);
+        color: var(--text-color);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    .container {
+        background: var(--card-bg);
+        width: 100%;
+        max-width: 600px;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 51, 102, 0.08);
+        border-top: 8px solid var(--primary-color);
+        position: relative;
+    }
+
+    .logo-container {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    /* Fallback stylized logo if image is missing */
+    .logo-placeholder {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--primary-color);
+        letter-spacing: 1px;
+        display: inline-block;
+        padding: 5px 15px;
+        border: 2px solid var(--primary-color);
+        border-radius: 6px;
+        margin-bottom: 5px;
+    }
+    
+    .logo-sub {
+        font-size: 11px;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-top: 2px;
+    }
+
+    h2 {
+        text-align: center;
+        color: var(--secondary-color);
+        font-size: 22px;
+        margin-bottom: 30px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .form-group-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--secondary-color);
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        background-color: #fdfdfd;
+    }
+
+    input:focus, select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.15);
+        background-color: #fff;
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .input-wrapper::before {
+        content: "R$";
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #778899;
+        font-size: 15px;
+        font-weight: 500;
+    }
+
+    .input-wrapper input {
+        padding-left: 38px;
+    }
+
+    /* Standard inputs without R$ */
+    .no-prefix input {
+        padding-left: 14px;
+    }
+
+    button {
+        width: 100%;
+        margin-top: 15px;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        background: var(--primary-color);
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor:pointer;
+        transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    button:hover {
+        background: var(--primary-dark);
+    }
+
+    button:active {
+        transform: scale(0.99);
+    }
+
+    .btn-secondary {
+        background: #f1f5f9;
+        color: var(--secondary-color);
+        border: 1px solid var(--border-color);
+        margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+        background: #e2e8f0;
+    }
+
+    .resultado {
+        margin-top: 30px;
+        background: var(--primary-light);
+        padding: 22px;
+        border-radius: 12px;
+        border-left: 6px solid var(--primary-color);
+        animation: fadeIn 0.4s ease forwards;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .resultado h3 {
+        color: var(--secondary-color);
+        margin-bottom: 15px;
+        font-size: 16px;
+        border-bottom: 1px solid rgba(0, 86, 179, 0.15);
+        padding-bottom: 8px;
+    }
+
+    .res-item {
+        display: flex;
+        justify-content: space-between;
+        margin: 10px 0;
+        font-size: 15px;
+        color: #445566;
+    }
+
+    .res-item.total {
+        margin-top: 18px;
+        padding-top: 12px;
+        border-top: 2px dashed rgba(0, 86, 179, 0.2);
+        font-size: 18px;
+        color: var(--success-color);
+        font-weight: 700;
+    }
+
+    .res-item span:last-child {
+        font-weight: 600;
+    }
+
+    /* Print / PDF Report Specific Styling */
+    @media print {
+        body {
+            background: #fff;
+            padding: 0;
+        }
+        .container {
+            box-shadow: none;
+            border-top: none;
+            width: 100%;
+            max-width: 100%;
+            padding: 0;
+        }
+        button, label, input, select, .form-group:not(.print-keep) {
+            display: none !important;
+        }
+        .form-group-row {
+            display: block;
+        }
+        .print-header {
+            display: block !important;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 20px;
+        }
+        .print-data-box {
+            display: block !important;
+            margin-bottom: 25px;
+            background: #f9f9f9;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        .print-data-item {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .resultado {
+            background: #fff !important;
+            border: 1px solid #333 !important;
+            border-left: 6px solid #333 !important;
+            padding: 20px;
+        }
+        .res-item {
+            color: #000 !important;
+        }
+        .res-item.total {
+            color: #000 !important;
+            border-top: 2px solid #000 !important;
+        }
+        .print-observacao {
+            display: block !important;
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #fcf8e3;
+            border: 1px solid #fbeed5;
+            border-radius: 6px;
+            color: #616161;
+            font-size: 13px;
+            line-height: 1.5;
+            text-align: justify;
+        }
+        .print-footer {
+            display: block !important;
+            margin-top: 40px;
+            text-align: center;
+            font-size: 12px;
+        }
+        .signature-line {
+            margin-top: 50px;
+            border-top: 1px solid #333;
+            width: 250px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-top: 5px;
+        }
+    }
+
+    .print-header, .print-data-box, .print-observacao, .print-footer {
+        display: none;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Print Only Header -->
+    <div class="print-header">
+        <div class="logo-placeholder">SINDSERV</div>
+        <div class="logo-sub">Sindicato dos Servidores Públicos</div>
+        <h2 style="margin-top:15px; margin-bottom:5px;">Relatório de Simulação do PAI</h2>
+        <p style="font-size:12px; color:#555;">Programa de Aposentadoria Incentivada</p>
+    </div>
+
+    <div class="logo-container">
+        <!-- Logo Display with stylized text fallback if image path is offline -->
+        <img src="sindserv.png" alt="SINDSERV" onerror="this.style.display='none'; document.getElementById('fallback-logo').style.display='block';" style="max-width: 180px; height: auto;">
+        <div id="fallback-logo" style="display:none;">
+            <div class="logo-placeholder">SINDSERV</div>
+            <div class="logo-sub">Sindicato dos Servidores Públicos</div>
+        </div>
+    </div>
+
+    <h2>Programa de Aposentadoria Incentivada (PAI)</h2>
+
+    <!-- Servidor Identification Section -->
+    <div class="form-group-row">
+        <div class="form-group no-prefix">
+            <label for="nome">Nome do Servidor</label>
+            <input type="text" id="nome" placeholder="Nome Completo">
+        </div>
+        <div class="form-group no-prefix">
+            <label for="cpf">CPF</label>
+            <input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14" oninput="mascararCPF(this)">
+        </div>
+    </div>
+
+    <!-- Financial Values Section -->
+    <div class="form-group">
+        <label for="salario">Salário Base (R$)</label>
+        <div class="input-wrapper">
+            <input type="number" id="salario" step="0.01" placeholder="0,00">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="adts">ADTS - Adicional por Tempo de Serviço (R$)</label>
+        <div class="input-wrapper">
+            <input type="number" id="adts" step="0.01" placeholder="0,00">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="aposentadoria">Previsão de Proventos da Aposentadoria (R$)</label>
+        <div class="input-wrapper">
+            <input type="number" id="aposentadoria" step="0.01" placeholder="0,00">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="percentual">Percentual do Incentivo</label>
+        <select id="percentual">
+            <option value="0.60">60% do valor da diferença</option>
+            <option value="0.70">70% do valor da diferença</option>
+        </select>
+    </div>
+
+    <button onclick="calcular()">Calcular Benefício</button>
+    <button id="btn-print" class="btn-secondary" onclick="imprimirRelatorio()" style="display:none;">Imprimir / Salvar PDF</button>
+
+    <!-- Dynamic Print Info Summary Box -->
+    <div class="print-data-box" id="printDataBox">
+        <!-- Filled dynamically by JavaScript -->
+    </div>
+
+    <!-- Results Display Panel -->
+    <div class="resultado" id="resultado" style="display:none;">
+        <h3>Demonstrativo de Cálculo</h3>
+        <div class="res-item">
+            <span>Soma Remuneração Atual (Salário + ADTS):</span>
+            <span id="res-remun">R$ 0,00</span>
+        </div>
+        <div class="res-item">
+            <span>(-) Proventos da Aposentadoria:</span>
+            <span id="res-apos">R$ 0,00</span>
+        </div>
+        <div class="res-item" style="font-weight: 600;">
+            <span>Base / Diferença Encontrada:</span>
+            <span id="res-base">R$ 0,00</span>
+        </div>
+        <div class="res-item">
+            <span id="lbl-incentivo">Incentivo Aplicado:</span>
+            <span id="res-incentivo">R$ 0,00</span>
+        </div>
+        <div class="res-item total">
+            <span>Rendimento Final Calculado:</span>
+            <span id="res-final">R$ 0,00</span>
+        </div>
+    </div>
+
+    <!-- Print Only Observation Note -->
+    <div class="print-observacao">
+        <strong>Atenção e Ressalva:</strong> Os valores apresentados neste documento constituem uma mera simulação baseada nas informações declaradas pelo usuário e nas diretrizes gerais do programa. Este documento possui caráter estritamente informativo e <strong>não serve como comprovante, garantia de direito ou termo de concessão de benefício</strong>. Os valores reais podem sofrer variações a maior ou a menor, uma vez que a concessão, a análise dos requisitos e o cálculo definitivo dependem exclusivamente da validação, análise documental e julgamento discricionário da administração do Município.
+    </div>
+
+    <!-- Print Only Footer -->
+    <div class="print-footer">
+        <p>Este relatório é uma simulação com base nos dados fornecidos e regras vigentes do PAI.</p>
+        <p>Gerado em: <span id="print-date"></span></p>
+        <div class="signature-line">
+            
+        </div>
+    </div>
+
+</div>
+
+<script>
+// CPF Mask function for standard localized registration format
+function mascararCPF(input) {
+    let v = input.value.replace(/\D/g, "");
+    if (v.length > 11) v = v.slice(0, 11);
+    v = v.replace(/(\d{3})(\d)/, "$1.$2");
+    v = v.replace(/(\d{3})(\d)/, "$1.$2");
+    v = v.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+    input.value = v;
+}
+
+function moeda(valor){
+    return valor.toLocaleString('pt-BR', {
+        style:'currency',
+        currency:'BRL'
+    });
+}
+
+function calcular(){
+    let nome = document.getElementById('nome').value.trim() || "Não Informado";
+    let cpf = document.getElementById('cpf').value.trim() || "Não Informado";
+    let salario = parseFloat(document.getElementById('salario').value) || 0;
+    let adts = parseFloat(document.getElementById('adts').value) || 0;
+    let aposentadoria = parseFloat(document.getElementById('aposentadoria').value) || 0;
+    let percentual = parseFloat(document.getElementById('percentual').value);
+
+    // Calculations
+    let remunAtal = salario + adts;
+    let base = remunAtal - aposentadoria;
+    let valorPercentual = base * percentual;
+    let resultadoFinal = valorPercentual + aposentadoria;
+
+    // Rendering Results layout
+    document.getElementById('res-remun').innerText = moeda(remunAtal);
+    document.getElementById('res-apos').innerText = moeda(aposentadoria);
+    document.getElementById('res-base').innerText = moeda(base);
+    document.getElementById('lbl-incentivo').innerText = "Incentivo Adicional (" + (percentual * 100) + "%):";
+    document.getElementById('res-incentivo').innerText = moeda(valorPercentual);
+    document.getElementById('res-final').innerText = moeda(resultadoFinal);
+
+    // Setup Print Information Preview Element
+    document.getElementById('printDataBox').innerHTML = `
+        <div class="print-data-item"><strong>Servidor:</strong> ${nome}</div>
+        <div class="print-data-item"><strong>CPF:</strong> ${cpf}</div>
+        <div class="print-data-item"><strong>Salário Base:</strong> ${moeda(salario)} | <strong>ADTS:</strong> ${moeda(adts)}</div>
+        <div class="print-data-item"><strong>Previsão de Aposentadoria:</strong> ${moeda(aposentadoria)}</div>
+    `;
+
+    // Unveil layout boxes
+    document.getElementById('resultado').style.display = 'block';
+    document.getElementById('btn-print').style.display = 'block';
+    
+    // Smooth scroll down to view calculation report on mobile
+    document.getElementById('resultado').scrollIntoView({ behavior: 'smooth' });
+}
+
+function imprimirRelatorio() {
+    const dataAtual = new Date().toLocaleDateString('pt-BR') + ' às ' + new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+    document.getElementById('print-date').innerText = dataAtual;
+    window.print();
+}
+</script>
+
+</body>
+</html>
